@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.js"
+      integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <title>첫번째 페이지</title>
+  </head>
+  <style>
+    table,
+    tr,
+    td,
+    th {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 5px 10px;
+      text-align: center;
+    }
+  </style>
+  <body>
+    <div id="app">
+      <table>
+        <tr>
+          <th>제목</th>
+          <th>내용</th>
+          <th>작성자</th>
+        </tr>
+        <tr>
+          <td>{{info.title}}</td>
+          <td>{{info.contents}}</td>
+          <td>{{info.userName}}</td>
+        </tr>
+      </table>
+      <div>
+        <button @click="fnEdit">수정</button>
+        <button @click="fnRemove">삭제</button>
+      </div>
+    </div>
+  </body>
+</html>
+<script>
+  const app = Vue.createApp({
+    data() {
+      return {
+        boardNo: "",
+        info: {},
+      };
+    },
+    methods: {
+      fnGetList() {
+        let self = this;
+        fetch("http://localhost:3005/board/" + self.boardNo)
+          .then((res) => res.json())
+          .then((data) => {
+            console.log(data);
+
+            self.info = data.info;
+            console.log(self.info);
+          });
+      },
+      fnRemove() {
+        let self = this;
+        fetch("http://localhost:3005/board/" + self.boardNo, {
+          method: "DELETE",
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            alert("삭제되었습니다.");
+            location.href = "board-list.html";
+          });
+      },
+      fnEdit() {
+        let self = this;
+        location.href = "board-edit.html?boardNo=" + self.boardNo;
+      },
+    },
+    mounted() {
+      var self = this;
+      const queryParams = new URLSearchParams(window.location.search);
+      self.boardNo = queryParams.get("boardNo") || "";
+
+      self.fnGetList();
+    },
+  });
+  app.mount("#app");
+</script>

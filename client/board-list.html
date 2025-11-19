@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.js"
+      integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <title>첫번째 페이지</title>
+  </head>
+  <style>
+    table,
+    tr,
+    td,
+    th {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 5px 10px;
+      text-align: center;
+    }
+  </style>
+  <!--  조건 4. 출력 컬럼 : 제목(title), 작성자 이름(tbl_user 테이블 조인), 조회수(cnt), 작성일(cdatetime)  -->
+  <body>
+    <div id="app">
+      <div>
+        <button @click="fnAdd">글쓰기</button>
+        <button @click="fnBest">{{bestMode ? "전체게시글" : "인기게시글"}}</button>
+      </div>
+      <table>
+        <tr>
+          <th>제목</th>
+          <th>작성자</th>
+          <th>조회수</th>
+          <th>작성일</th>
+        </tr>
+        <tr v-for="item in list">
+          <td>
+            <a href="javascript:;" @click="fnVeiw(item.boardNo)"> {{item.title}} </a>
+          </td>
+          <td>{{item.userName}}</td>
+          <td>{{item.cnt}}</td>
+          <td>{{item.cdatetime}}</td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>
+<script>
+  const app = Vue.createApp({
+    data() {
+      return {
+        list: [],
+        best: 1,
+        bestMode: false,
+      };
+    },
+    methods: {
+      fnGetList() {
+        let self = this;
+        fetch("http://localhost:3005/board")
+          .then((res) => res.json())
+          .then((data) => {
+            console.log(data);
+
+            self.list = data.list;
+            console.log(self.list);
+          });
+      },
+      fnVeiw(boardNo) {
+        let self = this;
+
+        location.href = "board-view.html?boardNo=" + boardNo;
+        fetch("http://localhost:3005/board/cnt/" + boardNo, {
+          method: "put",
+          headers: {
+            "Content-type": "application/json",
+          },
+          body: JSON.stringify(),
+        })
+          .then((res) => res.json())
+          .then((data) => {});
+      },
+      fnAdd() {
+        let self = this;
+
+        location.href = "board-add.html";
+      },
+      fnBest() {
+        let self = this;
+        self.bestMode = !self.bestMode;
+        if (self.bestMode) {
+          self.best = 1;
+        } else {
+          self.best = 0;
+        }
+        fetch("http://localhost:3005/board?best=" + self.best)
+          .then((res) => res.json())
+          .then((data) => {
+            console.log(data);
+
+            self.list = data.list;
+            console.log(self.list);
+          });
+      },
+    },
+    mounted() {
+      var self = this;
+      self.fnGetList();
+    },
+  });
+  app.mount("#app");
+</script>

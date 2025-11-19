@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.js"
+      integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <title>첫번째 페이지</title>
+  </head>
+  <style>
+    table,
+    tr,
+    td,
+    th {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 5px 10px;
+      text-align: center;
+    }
+  </style>
+  <body>
+    <div id="app">
+      <div>
+        <div>제목 : <input type="text" v-model="info.title" /></div>
+        <div>내용 : <input v-model="info.contents" /></div>
+      </div>
+      <div>
+        <button @click="fnSave">저장</button>
+      </div>
+    </div>
+  </body>
+</html>
+<script>
+  const app = Vue.createApp({
+    data() {
+      return {
+        boardNo: "",
+        info: {},
+      };
+    },
+    methods: {
+      fnGetList() {
+        let self = this;
+        fetch("http://localhost:3005/board/" + self.boardNo)
+          .then((res) => res.json())
+          .then((data) => {
+            console.log(data);
+
+            self.info = data.info;
+            console.log(self.info);
+          });
+      },
+      fnSave() {
+        let self = this;
+        fetch("http://localhost:3005/board/" + self.boardNo, {
+          method: "put",
+          headers: {
+            "Content-type": "application/json",
+          },
+          body: JSON.stringify(self.info),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            alert("수정되었습니다.");
+            location.href = "board-list.html";
+          });
+      },
+    },
+    mounted() {
+      var self = this;
+      const queryParams = new URLSearchParams(window.location.search);
+      self.boardNo = queryParams.get("boardNo") || "";
+      self.fnGetList();
+    },
+  });
+  app.mount("#app");
+</script>
